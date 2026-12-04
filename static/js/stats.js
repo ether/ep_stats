@@ -53,11 +53,12 @@ const stats = {
     $('#savedRevCount > .stats').html(clientVars.savedRevisions.length);
     $('#authorCount > .stats').html(
         Object.keys(clientVars.collab_client_vars.historicalAuthorData).length);
-    $('#wordsContributed > .stats').html(tb(stats.authors.numberOfWords()));
-    $('#linesContributed > .stats').html(tb(stats.authors.numberOfLines()));
-    $('#linesAsOnlyContributor > .stats').html(tb(stats.authors.numberOfLinesExclusive()));
-    $('#numberOfCharsIncWS > .stats').html(tb(stats.authors.numberOfChars()));
-    $('#numberOfCharsExcWS > .stats').html(tb(stats.authors.numberOfCharsExcWS()));
+    $('#wordsContributed > .stats').empty().append(tb(stats.authors.numberOfWords()));
+    $('#linesContributed > .stats').empty().append(tb(stats.authors.numberOfLines()));
+    $('#linesAsOnlyContributor > .stats').empty().append(
+        tb(stats.authors.numberOfLinesExclusive()));
+    $('#numberOfCharsIncWS > .stats').empty().append(tb(stats.authors.numberOfChars()));
+    $('#numberOfCharsExcWS > .stats').empty().append(tb(stats.authors.numberOfCharsExcWS()));
   },
 };
 
@@ -270,16 +271,20 @@ exports.getAuthorClassName =
       return `z${c.charCodeAt(0)}z`;
     })}`;
 
-const tb = (data) => { // turns data object into a table
-  let table = '<table>';
+// Turns a {authorClass: count} object into a table element. Author names are
+// user-controlled (any visitor can pick one and it persists in the pad's author
+// history), so the table is built with DOM text APIs rather than an HTML string,
+// and the colour goes through the style API so it cannot leave the property.
+const tb = (data) => {
+  const table = document.createElement('table');
   for (const value of Object.keys(data)) {
-    table +=
-      `<tr>
-        <td class='statsAuthorColor' style='background-color:${authorColorFromClass(value)}'>
-        </td><td>${authorNameFromClass(value)}:</td><td>${data[value]}</td>
-      </tr>`;
+    const row = table.insertRow();
+    const colorCell = row.insertCell();
+    colorCell.className = 'statsAuthorColor';
+    colorCell.style.backgroundColor = String(authorColorFromClass(value));
+    row.insertCell().textContent = `${authorNameFromClass(value)}:`;
+    row.insertCell().textContent = String(data[value]);
   }
-  table += '</table>';
   return table;
 };
 
