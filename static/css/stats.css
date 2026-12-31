@@ -39,3 +39,8 @@
    class is added to <body> by core when entering history and removed when
    the user returns to live. */
 body.history-mode #stats { display: none !important; }
+
+/* Hide the stats panel in core's mobile layout (narrow screens). The panel
+   is 340px wide and pinned over the pad, so on a phone it covered most of
+   the text and swallowed every tap meant for the editor. */
+body.mobile-layout #stats { display: none !important; }
